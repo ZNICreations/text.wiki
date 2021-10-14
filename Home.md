@@ -26,4 +26,5 @@ Open issues here, or pull requests to send us patches!
 Documentation
 ========
 
+[Tutorial](tutorial)
  
