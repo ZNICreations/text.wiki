@@ -1,0 +1,91 @@
+Tutorial
+=========
+
+The following will contain usage examples on how the API in text works.
+
+
+First steps
+===========
+### Creating displays
+
+You may (and should) use the included "FURWARE display creator" to have a perfectly aligned grid of display prims automatically created for you. Every prim will be automatically assigned a special object name that is used internally by the text script so that it knows how to order them correctly, independently of the link order.
+
+Creating a display is simple:
+
+* Rez the display creator on a parcel where you have sufficient permissions.
+* Touch the creator object. A dialog appears where you can set some parameters of the new display:
+  * A name for the display. You will use this name to identify which display you wish to manipulate when using multiple displays within one linkset.
+  * The number of rows and columns of the display (the columns are counted in prims here, not in characters).
+  * The number of faces per prim. There are mesh prims from 1 to 8 faces available. Generally speaking, using more faces per prim is more efficient.
+* When you're happy with the settings, click "Create" to start rezzing the prims. Link them to your creation as appropriate.
+
+
+### Setup and initialization
+
+When you have created your display(s) and linked them together in your creation, simply put a single copy of the FURWARE text script into the linkset. Only a single copy of the text script is required for handling multiple display sets within a linkset. The script does not have to be in the root prim.
+
+Important hint:
+
+You may wish to send some initial commands to the text script as soon as its initialization is done. A reset of the text script may happen in a number of cases:
+
+* The script was just put into the object.
+* The object in which the script resides was shift-copied.
+* The linkset has changed (then the script needs to search for display prims again).
+* The script was reset manually (for instance using the "fw_reset" command).
+
+In order to know when exactly the script is ready to take commands, it sends a link message to the whole set with the "id" parameter set to "fw_ready". It is good practice to watch for these messages and send your initialization commands when receiving this message. Your code could look something like this: 
+```lsl
+link_message(integer sender, integer num, string str, key id) {
+    if (id == "fw_ready") {
+        llOwnerSay("FW text is up and running!");
+ 
+        // Start sending some initialization stuff.
+        llMessageLinked(sender, 0, "c=red",        "fw_conf");
+        llMessageLinked(sender, 0, "Default text", "fw_data");
+ 
+        // ...
+    }
+}
+```
+
+Tutorial
+=========
+### Preparations
+
+Let's first prepare a small framework that you can use to try out the examples in this tutorial. It may be convenient to reset the FURWARE text script each time you make changes to the controller script to start with a freshly initialized script so that settings made in previous runs won't interfere. You can use the following snippet as a starting point: 
+
+```lsl
+default {
+    state_entry() {
+        // Reset the FURWARE text script.
+        llMessageLinked(LINK_SET, 0, "", "fw_reset");
+    }
+ 
+    link_message(integer sender, integer num, string str, key id) {
+        // The text script sends "fw_ready" when it has initialized itself.
+        if (id == "fw_ready") {
+            // Here you can try out your commands.
+ 
+ 
+        }
+    }
+}
+```
+
+
+### Single display set
+
+Let's first consider the simplest case. As a concrete example, let's assume that we have created a display consisting of 3 by 4 prims, each of them having 8 faces. Here's a schematic representation of our display: 
+
+![](https://d1yjxggot69855.cloudfront.net/images/a/aa/FURWARE_text_single_example_0.png)
+
+
+We first take look at the two most important commands of FURWARE text, namely "fw_data" for setting text and "fw_conf" to control style preferences (text color, alignment, font, etc.). Setting the text is done like so: 
+
+```lsl
+llMessageLinked(LINK_SET, 0, "This is some example text", "fw_data");
+```
+
+This will yield: 
+
+![](https://d1yjxggot69855.cloudfront.net/images/0/00/FURWARE_text_single_example_1.png)
