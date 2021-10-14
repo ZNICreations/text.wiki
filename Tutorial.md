@@ -89,3 +89,44 @@ llMessageLinked(LINK_SET, 0, "This is some example text", "fw_data");
 This will yield: 
 
 ![](https://d1yjxggot69855.cloudfront.net/images/0/00/FURWARE_text_single_example_1.png)
+
+Similarly, setting the text color to blue and the alignment to centered is done using the following call: 
+
+```lsl
+llMessageLinked(LINK_SET, 0, "c=blue; a=center", "fw_conf");
+```
+
+
+Combined with the previous "fw_data" call, the display now looks like this: 
+
+![](https://d1yjxggot69855.cloudfront.net/images/9/9f/FURWARE_text_single_example_2.png)
+
+
+### Multiple display sets
+
+A single FURWARE text script can handle multiple display sets within a linkset. Let's consider the following example consisting of three sets named "Alpha", "Beta" and "Gamma": 
+
+![](https://d1yjxggot69855.cloudfront.net/images/b/b1/FURWARE_text_multi_example_0.png)
+
+
+If we use the same two lines of code for setting the text and style as in the single-set case, **all sets** will use the **same** settings. So using the code 
+
+```lsl
+llMessageLinked(LINK_SET, 0, "This is some example text", "fw_data");
+llMessageLinked(LINK_SET, 0, "c=blue; a=center", "fw_conf");
+```
+
+will yield 
+
+![](https://d1yjxggot69855.cloudfront.net/images/4/4b/FURWARE_text_multi_example_1.png)
+
+Now the question arises how to set text and styles for the **individual **sets independently. This is where the **names **of the display sets that we have specified when we created the displays come into play. The last parameter of the llMessageLinked()-call needs to be modified. For instance, for setting the text and style of the set "Beta", instead of writing "fw_data" and "fw_conf" we specify the set name by writing **"fw_data : Beta"** and **"fw_conf : Beta"**: 
+
+```lsl
+llMessageLinked(LINK_SET, 0, "Only for set Beta", "fw_data : Beta");
+llMessageLinked(LINK_SET, 0, "c=red", "fw_conf : Beta");
+```
+
+Again combining these lines with the previous code, this will yield: 
+
+![](https://d1yjxggot69855.cloudfront.net/images/c/c7/FURWARE_text_multi_example_2.png)
