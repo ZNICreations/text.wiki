@@ -130,3 +130,273 @@ llMessageLinked(LINK_SET, 0, "c=red", "fw_conf : Beta");
 Again combining these lines with the previous code, this will yield: 
 
 ![](https://d1yjxggot69855.cloudfront.net/images/c/c7/FURWARE_text_multi_example_2.png)
+
+
+### Virtual text boxes
+
+In addition to using multiple sets, we can also define multiple virtual **text boxes** within a display set. This can be used to easily position text on a display, for example for displaying **tables, dialog boxes** and much more.
+
+In the following example we have two sets called "Dialog" and "Table". Let's assume that we wish to use the set "Dialog" as a simple dialog with two buttons and the set "Table" as a small table having three rows, three columns and an additional column that will be used for "up" and "down" buttons.
+
+The small overlap between the column boxes will be useful later when adding borders to our boxes. 
+
+![](https://d1yjxggot69855.cloudfront.net/images/7/73/FURWARE_text_boxes_example_0.png)
+
+The first task is to **add **the text boxes to the sets. This is done using the "fw_addbox" command. The syntax of the command is:
+
+fw_addbox : boxName : parentName : dx, dy, sx, sy : stylePrefs
+
+The meaning of the individual parameters is as follows:
+
+* **boxName**: A user-specified name for the new box. Must be unique among all box and set names.
+* **parentName**: The name of the set or box that the new box should be aligned relatively to.
+* **dx, dy, sx, sy**: Four integers specifying the position relative to the parent set or box (dx, dy) and the size of the box (sx, sy).
+* **stylePrefs**: A style string (for example "c=red; a=center") that the box should use as its default; may be omitted.
+
+Let us write down the code for adding the boxes in our example. We will first make it rather verbose and take a look at a shorter version later. 
+
+```lsl
+// Add the boxes.
+llMessageLinked(LINK_SET, 0, "", "fw_addbox : ButtonOK     : Dialog :  1, 2, 10, 1");
+llMessageLinked(LINK_SET, 0, "", "fw_addbox : ButtonCancel : Dialog : 13, 2, 10, 1");
+ 
+llMessageLinked(LINK_SET, 0, "", "fw_addbox : Column0 : Table   : 0, 1, 8, 3");
+llMessageLinked(LINK_SET, 0, "", "fw_addbox : Column1 : Column0 : 7, 0, 8, 3");
+llMessageLinked(LINK_SET, 0, "", "fw_addbox : Column2 : Column1 : 7, 0, 8, 3");
+llMessageLinked(LINK_SET, 0, "", "fw_addbox : UpDown  : Column2 : 9, 0, 1, 3");
+ 
+// Set the boxes' style.
+llMessageLinked(LINK_SET, 0, "a=center", "fw_conf : ButtonOK");
+llMessageLinked(LINK_SET, 0, "a=center", "fw_conf : ButtonCancel");
+ 
+llMessageLinked(LINK_SET, 0, "w=none", "fw_conf : Column0");
+llMessageLinked(LINK_SET, 0, "w=none", "fw_conf : Column1");
+llMessageLinked(LINK_SET, 0, "w=none", "fw_conf : Column2");
+ 
+// Set some text for the boxes.
+llMessageLinked(LINK_SET, 0, "Some dialog", "fw_data : Dialog");
+llMessageLinked(LINK_SET, 0, "OK",          "fw_data : ButtonOK");
+llMessageLinked(LINK_SET, 0, "Cancel",      "fw_data : ButtonCancel");
+ 
+llMessageLinked(LINK_SET, 0, "One\nTwo\nThree", "fw_data : Column0");
+llMessageLinked(LINK_SET, 0, "123\n456\n789",   "fw_data : Column1");
+llMessageLinked(LINK_SET, 0, "1.2\n2.3\n3.4",   "fw_data : Column2");
+llMessageLinked(LINK_SET, 0, "▲\n\n▼",          "fw_data : UpDown");
+```
+
+This will yield a constellation as depicted below. 
+
+![](https://d1yjxggot69855.cloudfront.net/images/d/d4/FURWARE_text_boxes_example_1.png)
+
+Please take a moment to understand all parts of the commands.
+
+The first two boxes were added to the parent "Dialog" which is the name of the left set, hence the "Dialog" as the third parameter to "fw_addbox". You may also specify the name of another box as the parent, then the coordinates of the new box will be relative to the upper-left corner of that (already added) box. For instance, for box "Column1" we have used "Column0" as the parent box and then specified the coordinates relative to the upper-left corner of that box. The same was done for the boxes "Column2" and "UpDown".
+
+After the boxes have been created, we have set some style preferences for them. For instance, we have set the alignment of the dialog buttons to center ("a=center") and disabled wrapping ("w=none") for the table's columns so that even overlong lines will always stay within one row of our table.
+
+Lastly, we have set some text for each of the boxes.
+_### A more concise version_
+
+As mentioned before, we can write the above example in a more concise way by directly specifying style and text data when creating the boxes. The following code results in the same constellation as in the last example: 
+
+```lsl
+llMessageLinked(LINK_SET, 0, "OK",     "fw_addbox : ButtonOK     : Dialog :  1, 2, 10, 1 : a=center");
+llMessageLinked(LINK_SET, 0, "Cancel", "fw_addbox : ButtonCancel : Dialog : 13, 2, 10, 1 : a=center");
+ 
+llMessageLinked(LINK_SET, 0, "One\nTwo\nThree", "fw_addbox : Column0 : Table   : 0, 1, 8, 3 : w=none");
+llMessageLinked(LINK_SET, 0, "123\n456\n789",   "fw_addbox : Column1 : Column0 : 7, 0, 8, 3 : w=none");
+llMessageLinked(LINK_SET, 0, "1.2\n2.3\n3.4",   "fw_addbox : Column2 : Column1 : 7, 0, 8, 3 : w=none");
+llMessageLinked(LINK_SET, 0, "▲\n\n▼",          "fw_addbox : UpDown  : Column2 : 9, 0, 1, 3");
+ 
+llMessageLinked(LINK_SET, 0, "Some dialog", "fw_data : Dialog");
+```
+
+### _Box borders_
+
+FURWARE text offers a special style option that comes in especially handy when dealing with boxes: The border style option. Because an example probably says more than words here, consider the following modification of the previous example: 
+
+```lsl
+llMessageLinked(LINK_SET, 0, "OK",     "fw_addbox : ButtonOK     : Dialog :  1, 2, 10, 1 : a=center; border=lr");
+llMessageLinked(LINK_SET, 0, "Cancel", "fw_addbox : ButtonCancel : Dialog : 13, 2, 10, 1 : a=center; border=lr");
+ 
+llMessageLinked(LINK_SET, 0, "One\nTwo\nThree", "fw_addbox : Column0 : Table   : 0, 1, 8, 3 : w=none; border=lr");
+llMessageLinked(LINK_SET, 0, "123\n456\n789",   "fw_addbox : Column1 : Column0 : 7, 0, 8, 3 : w=none; border=lr");
+llMessageLinked(LINK_SET, 0, "1.2\n2.3\n3.4",   "fw_addbox : Column2 : Column1 : 7, 0, 8, 3 : w=none; border=lr");
+llMessageLinked(LINK_SET, 0, "▲\n\n▼",          "fw_addbox : UpDown  : Column2 : 9, 0, 1, 3");
+ 
+llMessageLinked(LINK_SET, 0, "Some dialog", "fw_data : Dialog");
+llMessageLinked(LINK_SET, 0, "border=lrtb", "fw_conf : Dialog");
+```
+
+
+In the following picture, the separating lines between the prims and faces were omitted so you can get a better view on the borders introduced by the above commands. Note how FURWARE text automatically adjusts the text positions according to the borders. 
+
+![](https://d1yjxggot69855.cloudfront.net/images/f/f5/FURWARE_text_boxes_example_2.png)
+
+The "border" style setting takes any (meaningful) combination of the letters tblrTBLR12 (order does not matter). The lowercase letters t, b, l, r introduce borders at the top, bottom, left or right side. The uppercase letters T, B, L, R additionally introduce special characters at the corners of boxes to connect them with other boxes (see also the next picture). The numbers "1" or "2" yield different border styles. Here are a few examples: 
+
+![](https://d1yjxggot69855.cloudfront.net/images/c/c9/FURWARE_text_boxes_example_3.png)
+
+Now it should become clear why the previously mentioned overlap of the table's columns is useful: This way we could simply set the borders of all table columns to left and right without having to distinguish between them. 
+
+
+### _Deleting boxes_
+
+Deleting boxes is done using the "fw_delbox" command followed by the box's name. For instance, the following code would remove the dialog's buttons: 
+
+```lsl
+llMessageLinked(LINK_SET, 0, "", "fw_delbox : ButtonOK");
+llMessageLinked(LINK_SET, 0, "", "fw_delbox : ButtonCancel");
+```
+
+
+You can also delete multiple boxes at once. The following code yields the same result: 
+
+``lsl
+llMessageLinked(LINK_SET, 0, "", "fw_delbox : ButtonOK : ButtonCancel");
+```
+
+### Touch queries
+
+The example we used in the last chapter contains parts of the text that the user should be able to touch on the object and get some response, namely the buttons of the "dialog" and the up/down buttons right of our table.
+
+The FURWARE text script can be queried about which box has been touched and at what coordinates, given the prim and face number that has been touched. The script will automatically take into account the correct translation into coordinates relative to the box, the correct ordering and any overlap between boxes.
+
+### Performing a query
+
+```lsl
+touch_start(integer numDetected) {
+    string link = (string)llDetectedLinkNumber(0);
+    string face = (string)llDetectedTouchFace(0);
+    llMessageLinked(LINK_SET, 0, "Some user data", "fw_touchquery:" + link + ":" + face);
+}
+```
+
+As you can see, the last parameter of llMessageLinked() contains the "fw_touchquery" command, the touched link number and face number, all separated by ":".
+
+In addition, you may pass an arbitrary string as the third parameter to llMessageLinked(); "Some user data" in this example. This data will be sent back unmodified in the response message. This way you can associate queries with respones.
+
+### Parsing the reply
+
+The FURWARE text script will always reply to such a query, even if something went wrong and it could not make sense of the parameters given in the query (for instance when a prim was touched that is not a display prim).
+
+The "id" parameter of the "link_message()" handler always contains the string "fw_touchreply" so you can quickly distinguish the reply messages from other link messages.
+
+The "str" parameter contains ":"-separated data about the result of the query in the form
+
+`boxName:dx:dy:rootName:x:y:userData`
+
+where
+
+* boxName is the name of the box that has been touched.
+* dx is the column (in characters) of the touch relative to the box's left side.
+* dy is the row of the touch relative to the box's top side.
+* rootName is the name of the base box of the display set in which the box resides.
+* x is the column (in characters) of the touch relative to the display set's left side.
+* y is the row of the touch relative to the display set's top side.
+* userData is the string that has been passed as third parameter of "llMessageLinked()" in the touch query.
+
+Let's take a look at the touch_start()-handler in our script and how it can send a "fw_touchquery" to the FURWARE text script: 
+
+Here is an example how we could parse a reply in our example: 
+
+```lsl
+link_message(integer sender, integer num, string str, key id) {
+    if (id == "fw_touchreply") {
+        list     tokens    = llParseStringKeepNulls(str, [":"], []);
+        string   boxName   = llList2String(tokens, 0);
+        integer  dx        = llList2Integer(tokens, 1);
+        integer  dy        = llList2Integer(tokens, 2);
+        string   rootName  = llList2String(tokens, 3);
+        integer  x         = llList2Integer(tokens, 4);
+        integer  y         = llList2Integer(tokens, 5);
+        string   userData  = llList2String(tokens, 6);
+ 
+        if (boxName == "ButtonOK") {
+            llOwnerSay("OK button was clicked.");
+        } else if (boxName == "ButtonCancel") {
+            llOwnerSay("Cancel button was clicked.");
+        } else if (boxName == "UpDown") {
+            // We use the Y coordinate to determine whether "up" or "down" was touched.
+            if (dy == 0) {
+                llOwnerSay("Up button was clicked.");
+            } else if (dy == 2) {
+                llOwnerSay("Down button was clicked.");
+            }
+        }
+    }
+}
+```
+
+### Style templates
+
+Let's say we wish to make the buttons of our dialog a bit more fancy. For instance, we might wish to give them another font and color (in addition to their left and right borders and the centered alignment). We could of course write something like this: 
+
+```lsl
+llMessageLinked(LINK_SET, 0, "border=lr; a=center; c=darkgreen; f=5054fec3-1465-af8f-2fe5-e9507795c82a", "fw_conf : ButtonOK");
+llMessageLinked(LINK_SET, 0, "border=lr; a=center; c=darkgreen; f=5054fec3-1465-af8f-2fe5-e9507795c82a", "fw_conf : ButtonCancel");
+```
+
+Although it might not be that bad in this small example, it seems to be a little redundant. If you have more boxes or text passages with styles that you wish to share among boxes, using templates is probably more efficient.
+
+FURWARE text allows you to store string "variables" that you can assign a name. Currently, these variables are only used for style templates. Let's put the above shared style commands into such a variable using the "fw_var" command and give it the name "button": 
+
+```lsl
+llMessageLinked(LINK_SET, 0, "border=lr; a=center; c=darkgreen; f=5054fec3-1465-af8f-2fe5-e9507795c82a", "fw_var : button");
+```
+
+We may now use this variable in style specifications using the style=... syntax. Let's rewrite the two "fw_conf" lines from before: 
+
+```lsl
+llMessageLinked(LINK_SET, 0, "style=button", "fw_conf : ButtonOK");
+llMessageLinked(LINK_SET, 0, "style=button", "fw_conf : ButtonCancel");
+```
+
+
+Our dialog then looks like this: 
+
+![](https://d1yjxggot69855.cloudfront.net/images/d/d2/FURWARE_text_tmpl_example_0.png)
+
+
+You may even mix templates with other style settings (even other templates). For instance, we might want to make the "Cancel" button dark red but keep the other style attributes of the "button" template: 
+
+```lsl
+llMessageLinked(LINK_SET, 0, "style=button; c=darkred", "fw_conf : ButtonCancel");
+```
+
+
+### Configuring multiple boxes at once
+
+Sometimes you may wish to set the same style or text data for multiple boxes at once. As an example, let us consider the following "game board" that has 9 separate boxes for the "X" and "O" cells: 
+
+![](https://d1yjxggot69855.cloudfront.net/images/c/cb/FURWARE_text_range_example_0.png)
+
+
+Now let's say that we wish to highlight the middle row like this: 
+
+![](https://d1yjxggot69855.cloudfront.net/images/b/b1/FURWARE_text_range_example_1.png)
+
+
+To achieve this, we could of course write: 
+
+```lsl
+
+llMessageLinked(LINK_SET, 0, "c=red", "fw_conf : Cell3");
+llMessageLinked(LINK_SET, 0, "c=red", "fw_conf : Cell4");
+llMessageLinked(LINK_SET, 0, "c=red", "fw_conf : Cell5");
+```
+
+
+But this obviously requires three link messages. FURWARE text offers a special syntax that can be used for the "fw_data" and "fw_conf" commands to set text or style data for multiple boxes at once. One possibilty for our example is to specify the names of all boxes that should be configured like so: 
+
+```lsl
+llMessageLinked(LINK_SET, 0, "c=red", "fw_conf : Cell3 : Cell4 : Cell5");
+```
+
+
+If we assume that the boxes were added to the display in the order "Cell0", "Cell1", and so on, we can shorten the code even more. We may specify intervals of boxes that we wish to set using the following syntax (note the semicolon (";") between the box names!): 
+
+```lsl
+llMessageLinked(LINK_SET, 0, "c=red", "fw_conf : Cell3 ; Cell5");
+```
+
